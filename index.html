@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Lesen B2 Bilder Teil 1</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 1000px; margin: 30px auto; line-height: 1.6; background: #f4f4f4; color: #333; }
+h1 { text-align: center; color: #2c3e50; }
+.quiz-container { background: #FFE5B4; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 30px; }
+.question-text { margin-top: 10px; font-weight: bold; }
+button { display: block; margin: 5px 0; padding: 8px 12px; font-size: 14px; cursor: pointer; border-radius: 5px; border: none; background: #3498db; color: #fff; transition: 0.3s; text-align: right; white-space: pre-line; }
+button:hover:not(.disabled) { background: #2980b9; }
+button.disabled { background: #bdc3c7; cursor: default; }
+.correct { background-color: #2ecc71 !important; color: #fff !important; }
+.wrong { background-color: #e74c3c !important; color: #fff !important; }
+#show-result { margin-top: 20px; background: #2ecc71; color: #fff; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+#result-container { display: none; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-top: 20px; }
+</style>
+</head>
+<body>
+<h1>Lesen B2 - Bilder Teil 1</h1>
+
+<div id="quiz-area"></div>
+<button id="show-result">إظهار النتيجة والتصحيح</button>
+
+<div id="result-container">
+    <h2>نتيجتك</h2>
+    <p id="score"></p>
+</div>
+
+<script>
+const quiz = [
+    {
+        text: `Der Buchtitel erinnert an eine Horrorgeschichte: "Die Nacht". Aber dem Autor Paul Bogart geht es nicht um Fantasiewelten, sondern um sehr reale Dinge.
+Das Thema des Autors ist die nächtliche Finsternis.
+Wer erlebt noch eine dunkle Nacht?
+Großstadtbewohner eher nicht, außer im abgedunkelten Schlafzimmer. Ein natürlicher Nachthimmel mit unzähligen Sternen ist die Ausnahme, deshalb sind wir überwältigt, wenn wir ihn doch einmal zu sehen bekommen. Das war früher anders, und zwar bis Gaslicht und Glühlampe erfunden wurden.
+Heute sieht man in Städten gerade noch den Mund und, wenn man Glück hat, eine Handvoll der hellsten Sterne.
+Paul Bogart erläutert, warum künstliches Licht so weit verbreitet ist, und betrachtet dies sehr kritisch. Der Autor fesselt seine Leser dabei mit beachtlichem Fachwissen. Außerdem ist er weit gereist. Uberall, so berichtet er, gebe es Organisationen, die sich für eine Reduzierung des künstlichen Lichts einsetzen - auch in Deutschland. Paul Bogart fände es positiv, wenn die Organisationen sich durchsetzen könnten. Denn der Autor - und das macht er sehr deutlich - hält nicht viel davon, dass es heute kaum noch völlig dunkel ist.`,
+        options: [
+            "a)Bilder einer bedeutenden Künstlerin",
+            "b) Das Ende der Dunkelheit",
+            "c)    Die bemerkenswerte Karriere eines Fotografen",
+            "d) Ein Fotograf auf Reisen ",
+            "e)  Eine fotografin dreht einen film ",
+            "f) Entwicklungsgeschichte der Lampen ",
+            "g)  Erde, Mond und Sterne - wie man sie noch nie gesehen hat",
+            "h) Familienfotos berühmter Persönlichkeiten",
+            "i)  Gelungene Einführung in die moderne Fotografie( Fotografie wie aber richtig Einführung)",
+            "j)  Mit Profis eine neue Foto-Technik erLernen"
+        ],
+        answer: 1
+    },
+    {
+        text: `Fotos machen ist heute nicht schwer. Schnell nimmt man das Handy und macht einen Schnappschuss. Wer aber besondere und eindrucksvolle Bilder haben möchte, muss sich mit dem Thema Fotografie schon etwas intensiver befassen. Dietmar Spehrs neuer Fotografie-Ratgeber ist dabei ein gutes Hilfsmittel. Auf 424 Seiten erklärt der Autor und Journalist mit einfachen, aber kompetenten Worten, was zu beachten ist.
+Der Ratgeber versteht sich als Fotokurs für Ein- und Aufsteiger und richtet sich an die vielen Menschen, die gerne fotografieren, aber wenig Fachwissen haben. Diesen Hobbyfotografen vermittelt das Buch sehr verständlich Schritt für Schritt solides Basiswissen. Spehr setzt dabei auf Beispielbilder, Tabellen und Grafiken und schreibt so wenig wie möglich, aber so viel wie nötig.
+Das sorgt dafür, dass der Ratgeber sehr unterhaltsam zu lesen ist und nicht wie ein langweiliges Lehrbuch daherkommt. Von der Auswahl des Motivs über die richtige Kameraeinstellung bis hin zur optimierenden Nachbearbeitung am Computer wird alles Wissenswerte vermittelt..`,
+        options: [
+            "a)Bilder einer bedeutenden Künstlerin",
+            "b) Das Ende der Dunkelheit",
+            "c)    Die bemerkenswerte Karriere eines Fotografen",
+            "d) Ein Fotograf auf Reisen ",
+            "e)  Eine fotografin dreht einen film ",
+            "f) Entwicklungsgeschichte der Lampen ",
+            "g)  Erde, Mond und Sterne - wie man sie noch nie gesehen hat",
+            "h) Familienfotos berühmter Persönlichkeiten",
+            "i)  Gelungene Einführung in die moderne Fotografie( Fotografie wie aber richtig Einführung)",
+            "j)  Mit Profis eine neue Foto-Technik erLernen"
+        ],
+        answer: 8
+    },
+    {
+        text: `Bilder der Fotografin Annie Leibovitz sind ab kommendem Samstag im Kunsthaus Wien zu sehen.
+Die Ausstellung besticht durch ihre umfangreiche Bildauswahl. Zum einen kann man zahlreiche Portraits berühmter Schauspieler, Politiker oder Musiker bestaunen. Zum anderen sieht man Bilder aus dem privaten Fotoalbum der Künstlerin. Die zum Teil sehr persönlichen Aufnahmen dokumentieren ihr Leben und zeigen bisher unveröffentlichte Werke, die zum Teil sehr bedrückend sind. Bilder ihres Vaters berühren den Besucher und oftmals ist man von der Offenheit der Fotografin überrascht.
+Zwischen Aufnahmen der Fotografin selbst stehen zahlreiche Porträts ihrer Eltern und Urlaubsfotos der Familie. Die bunte Mischung von großformatigen und kleinformatigen Bildern sorgt für Abwechslung.
+Um die Fotografien besser kennenzulernen, können Besucher einen ca. 1,5 Stunden langen Film über die Karriere von Annie Leibovitz sehen.
+Eines ist nach der Ausstellung und dem Film klar: Anne Leibovitz zählt zu den bedeutendsten Fotografinnen des 20. und beginnenden 21. Jahrhunderts.`,
+        options: [
+           "a)Bilder einer bedeutenden Künstlerin",
+            "b) Das Ende der Dunkelheit",
+            "c)    Die bemerkenswerte Karriere eines Fotografen",
+            "d) Ein Fotograf auf Reisen ",
+            "e)  Eine fotografin dreht einen film ",
+            "f) Entwicklungsgeschichte der Lampen ",
+            "g)  Erde, Mond und Sterne - wie man sie noch nie gesehen hat",
+            "h) Familienfotos berühmter Persönlichkeiten",
+            "i)  Gelungene Einführung in die moderne Fotografie( Fotografie wie aber richtig Einführung)",
+            "j)  Mit Profis eine neue Foto-Technik erLernen"
+        ],
+        answer: 0
+    },
+    {
+        text: `Die Abkürzung TWAN klingt nach einem neuen Computerprogramm, aber tatsächlich steht sie für eine neue fotografische Methode, die der Iraner Babak Amin Tafreshi entwickelt hat. Diese neue
+Methode führt zu atemberaubenden Ergebnissen: Noch nie hat man die Sterne so eindrucksvoll über den Landschaften der Erde gesehen wie auf den Bildern in diesem Buch - ein Genuss für die Augen.
+Was man auf den 160 Seiten des Buches sieht, ist meines Wissens ohne Beispiel. Viele der gezeigten Orte und Landschaften sind bekannte Motive, hier aber wirken sie doch vollkommen anders, als man sie kennt. Da sieht man Sterne über den Ruinen von Persepolis, den Mond über ungarischen Wäldern, die Milchstraße über dem kalifornischen Mammutbaum "General Grant".
+Die drei Herausgeber Stefan Seip, Gernot Meiser und Babak A. Tafreshi wurden unterstützt von einem weltweiten Team erfahrener Naturfotografen. Auf den letzten Seiten des Buchs erfährt man auch, dass "Fotografieren im TWAN-Stil heißt, bei fortgeschrittener Dämmerung oder Dunkelheit Aufnahmen zu machen, auch wenn man selbst nicht mehr viel sehen kann".
+Neben aller Technik kommt es aber auf den künstlerischen Blick des Fotografen an - und viel
+Geduld.`,
+        options: [
+           "a)Bilder einer bedeutenden Künstlerin",
+            "b) Das Ende der Dunkelheit",
+            "c)    Die bemerkenswerte Karriere eines Fotografen",
+            "d) Ein Fotograf auf Reisen ",
+            "e)  Eine fotografin dreht einen film ",
+            "f) Entwicklungsgeschichte der Lampen ",
+            "g)  Erde, Mond und Sterne - wie man sie noch nie gesehen hat",
+            "h) Familienfotos berühmter Persönlichkeiten",
+            "i)  Gelungene Einführung in die moderne Fotografie( Fotografie wie aber richtig Einführung)",
+            "j)  Mit Profis eine neue Foto-Technik erLernen"
+        ],
+        answer: 6
+    },
+    {
+        text: `Er gehörte zu den ganz Großen seines Fachs: Andreas Feininger. Eine neue Biografie erzählt die Lebensgeschichte des weltberühmten Fotografen. Neben einem Text auf Deutsch und Englisch enthält sie auch eine kleine, aber gute Auswahl seiner Fotoarbeiten aus allen Schaffensphasen.
+Die Autoren zeigen den Weg des 1906 in Paris geborenen Fotografen von der Kindheit in Berlin über die Jahre in Weimar und Dessau bis hin zum Leben in Hamburg, Stockholm und schließlich New York, dessen Stadtansichten Feininger weltberühmt machen.
+Dabei hatte Feininger keineswegs das Ziel, Fotograf zu sein. Eigentlich war Andreas Feininger gelernter Architekt. Als Feininger mit seiner Frau 1933 nach Stockholm auswandert, findet er dort als Architekt keine Anstellung. So macht er aus der Not eine Tugend: Weil er die kleine Familie mit Sohn Thomas ernähren muss, macht er seine Leidenschaft, die Fotografie, zum Broterwerb. Den Durchbruch als weltweit anerkannter Fotograf schafft er schließlich in New York, wohin seine Familie 1939 auswandert.`,
+        options: [
+           "a)Bilder einer bedeutenden Künstlerin",
+            "b) Das Ende der Dunkelheit",
+            "c)    Die bemerkenswerte Karriere eines Fotografen",
+            "d) Ein Fotograf auf Reisen ",
+            "e)  Eine fotografin dreht einen film ",
+            "f) Entwicklungsgeschichte der Lampen ",
+            "g)  Erde, Mond und Sterne - wie man sie noch nie gesehen hat",
+            "h) Familienfotos berühmter Persönlichkeiten",
+            "i)  Gelungene Einführung in die moderne Fotografie( Fotografie wie aber richtig Einführung)",
+            "j)  Mit Profis eine neue Foto-Technik erLernen"
+        ],
+        answer: 2
+    }
+];
+
+const quizArea = document.getElementById("quiz-area");
+let userAnswers = Array(quiz.length).fill(null);
+
+quiz.forEach((teil, index) => {
+    const container = document.createElement("div");
+    container.className = "quiz-container";
+
+    const textEl = document.createElement("p");
+    textEl.innerText = teil.text;
+    container.appendChild(textEl);
+
+    teil.options.forEach((opt, oIndex) => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = (e) => {
+            const allBtns = e.target.parentElement.querySelectorAll("button");
+            allBtns.forEach(b => {
+                b.classList.remove("disabled");
+                b.disabled = false;
+            });
+
+            userAnswers[index] = oIndex;
+            e.target.classList.add("disabled");
+            e.target.disabled = true;
+        };
+        container.appendChild(btn);
+    });
+
+    quizArea.appendChild(container);
+});
+
+document.getElementById("show-result").onclick = () => {
+    let score = 0;
+    quiz.forEach((teil, index) => {
+        const correct = teil.answer;
+        const selected = userAnswers[index];
+        const container = quizArea.children[index];
+        const buttons = container.querySelectorAll("button");
+
+        buttons.forEach((btn, oIndex) => {
+            btn.disabled = true;
+            if(oIndex === correct) btn.classList.add("correct");
+            if(selected === oIndex && selected !== correct) btn.classList.add("wrong");
+        });
+
+        if(selected === correct) score++;
+    });
+
+    document.getElementById("score").innerText = `النقاط: ${score*5} / 25`;
+    document.getElementById("result-container").style.display = "block";
+};
+</script>
+</body>
+</html>
+<h1>Lesen B2 - Gesundes Essen für Schulkinder- Teil 2</h1>
+
+<div class="quiz-container">
+    <p>
+       Gesundes Essen für Schulkinder
+Für Kinder sind regelmäßige Mahlzeiten wichtig, um volle Konzentrations- und Leistungsfähigkeit zu gewährleisten. Um gut in den Tag zu kommen, sollte jedes Schulkind mit einem ausgewogenen Frühstück
+sarten.
+Aber eine Umfrage kam zu erschreckenden Ergebnissen: Jedes siebte Kind isst morgens nichts, bevor es in die Schule geht. Die Gründe dafür sind vielfältig: Jeder vierte Befragte gab an, dass sein Kind morgens
+Und sogar jede dritte Mutter und jeder dritte Vater sagten, dass morgens keine Zeit
+für Frühstück sei. Für eine gesunde Morgenmahlzeit sollte man jedoch immer Zeit freischaufeln, rät Ernährungswissenschaftlerin Alexandra Krotz.
+Mit leerem Magen können Körper und Geist keine Leistung erbringen. Die Folge: Die Kinder sind reizbar, nervös und können sich nicht richtig konzentrieren. Und das ist schon auf dem Schulweg wichtig: Kinder bewegen sich sicherer, wenn sie rechtzeitig aufgestanden sind und entspannt gefrühstückt haben.
+Zu einem gesunden Frühstück eignen sich am besten Vollkornbrote mit fettarmer Wurst oder Käse, aber auch Müslis mit Milch oder Joghurt, Nüssen und frisches Obst. Wer morgens keinen Hunger hat, sollte wenigstens eine Kleinigkeit zu sich nehmen - etwa eine Banane essen und dazu einen Kakao trinken - und das ausgiebige Frühstück dann etwas später nachholen. In einigen Schulen wird gemeinsam gefrühstückt.
+Hier gilt es, je nach Vereinbarung mit Erziehern und Lehrern, ein leckeres Frühstück zusammenzustellen.
+Wer seinen Kinder ein zweites Frühstück einpackt, sollte auf Abwechslung und die geeignete Verpackung achten. Am besten eignet sich eine Brotdose - die spart Verpackungsmüll und vermeidet zermatschte Brote. Zudem lassen sich darin auch Obst und Gemüse sicher transportieren.
+    </p>
+
+    <!-- سؤال 1 -->
+    <p class="question-text">1)  Einige Eltern</p>
+    <button data-correct="false">a)haben selbst keinen Appetit auf ein Frühstück. </button>
+    <button data-correct="true">b)lassen das Frühstück aus Zeitmangel ausfallen.</button>
+    <button data-correct="false">c) schaufeln das Frühstück einfach in sich hinein.</button>
+
+
+    <!-- سؤال 2 -->
+    <p class="question-text">2) Ein gesundes Frühstück</p>
+    <button data-correct="true">a) erhöht auch die Sicherheit des Kindes auf dem Weg zur Schule.(Leistungen des kinders)</button>
+    <button data-correct="false">b) muss mindestens aus einem Glas Kakao oder Milch bestehen.</button>
+    <button data-correct="false">c)  sollte gemeinsam in der Schule angenommen werden.</button>
+
+
+    <!-- سؤال 3 -->
+    <p class="question-text">3) Milch</p>
+    <button data-correct="false">a) deckt den täglichen Flüssigkeitsbedarf. </button>
+    <button data-correct="false">b) gehört zum Angebot der Schulkantinen.  </button>
+    <button data-correct="true">c) wird in verschiedenen Geschmacksrichtungen angeboten.</button>
+
+
+    <!-- سؤال 4 -->
+    <p class="question-text">4)Kinder</p>
+    <button data-correct="true">a)denken von alleine nicht immer daran, genug zu trinken.</button>
+    <button data-correct="false">b) dürfen während des Unterrichts nichts trinken..</button>
+    <button data-correct="false">c)  können sich auch noch gut konzentrieren, wenn sie nicht genug getrunken haben.</button>
+
+   <!-- سؤال 5 -->
+    <p class="question-text">5) Mittagessen</p>
+    <button data-correct="true">a) sollte in der Schule angeboten werden.</button>
+    <button data-correct="false">b)  sollten die Kinder von zu Hause mitbringen.</button>
+    <button data-correct="false">c)sollten Kinder bei den Eltern zu Hause bekommen.</button>
+
+
+    <p class="feedback"></p>
+</div>
+
+<!-- زر النتيجة النهائية -->
+<div style="background:#fff;padding:20px;margin-top:20px;border-radius:8px;">
+    <button id="show-result-2">إظهار النتيجة النهائية للتمرين 2</button>
+    <p id="score-2" style="font-weight:bold;"></p>
+</div>
+
+<script>
+document.querySelectorAll(".quiz-container").forEach(container => {
+    container.querySelectorAll("button[data-correct]").forEach(btn => {
+        btn.onclick = () => {
+            const siblings = btn.parentElement.querySelectorAll("button[data-correct]");
+            siblings.forEach(s => s.classList.remove("selected"));
+            btn.classList.add("selected");
+        };
+    });
+});
+
+document.getElementById("show-result-2").onclick = function() {
+    const correctButtons = document.querySelectorAll('.quiz-container button[data-correct="true"]');
+    const allButtons = document.querySelectorAll('.quiz-container button[data-correct]');
+    let score = 0;
+
+    correctButtons.forEach(btn => {
+        if (btn.classList.contains("selected")) {
+            score++;
+        }
+    });
+
+    allButtons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.correct === "true") {
+            btn.style.backgroundColor = "lightgreen";
+        } else if (btn.classList.contains("selected") && btn.dataset.correct === "false") {
+            btn.style.backgroundColor = "#ff7f7f";
+        }
+    });
+
+    const total = correctButtons.length;
+    document.getElementById("score-2").textContent = `النقاط: ${score * 5} / ${total * 5}`;
+};
+</script>
+
+<div id="quiz-area-3"></div>
+</div>
+<body>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Teil 3</title>
+<style>
+body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; background-color: #f5f5f5; }
+h1 { text-align: center; margin-bottom: 20px; }
+.question { background-color: #ffe0b2; padding: 15px; margin-bottom: 15px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.question p { margin-bottom: 10px; }
+.question label { display: block; margin-bottom: 5px; cursor: pointer; background-color: #fff; padding: 5px; border-radius: 3px; }
+.question label.selected { background-color: #ddd; }
+.question label.correct { background-color: #c8e6c9; }
+.question label.incorrect { background-color: #ffcdd2; }
+button { padding: 10px 20px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; background-color: #2196F3; color: #fff; }
+button:hover { background-color: #1976D2; }
+#result-container { margin-top: 20px; padding: 15px; background-color: #fff; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: none; }
+</style>
+</head>
+<body>
+
+<h1> Teil 3</h1>
+
+<div id="quiz-area">
+
+<!-- Question 1 -->
+<div class="question" data-correct="8">
+  <h3>Text 1:Neues Angebot der VHS
+Ab dem kommenden Monat bietet die Volkshochschule in Zusammenarbeit mit der Bürgerschaft in unserem Stadtteil Führungen an. Alle Interessierten können an fünf Wochenenden den Stadtteil erkunden. Die Führungen richten sich besonders an neue Bürger oder solche, die bald hierher ziehen wollen. Bei den etwa zweistündigen Spaziergängen lernen Sie alle wichtigen Einrichtungen von Behörden über das kulturelle, sportliche und auch das gastronomische Angebot kennen und können auch Kontakte zu anderen knüpfen. Die Teilnahme ist kostenfrei, es wird aber um vorherige Anmeldung über die Homepage der VHS gebeten.</p>
+
+  <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- Question 2 -->
+<div class="question" data-correct="0">
+<h3>Text 2:Essen erleben
+Gesunde Ernährung ist wichtig, auch schon für die Kleinen. Nur wer von Anfang an lernt, wie frisches Gemüse und Obst schmecken, wie man mit einfachen Mitteln und auch wenig Zeit leckere Gerichte zubereiten kann, wird sich dauerhaft gesund ernähren. Deshalb bietet die Kochschule "Kochlöffel" ab sofort Kochkurse für Eltern und Kinder ab sechs Jahren an. Die Kurse werden zu unterschiedlichen Tageszeiten angeboten und finden auch schon bei wenigen Anmeldungen statt. Nutzen Sie die Gelegenheit, mit ihrem Kind gemeinsam zu kochen und dabei natürlich auch Spaß zu haben!
+Infos und Anmeldung: www.kochloeffel-kochschule.eu</p>
+
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+<!-- Question 3 -->
+<div class="question" data-correct="4">
+<h3>Text 3:Kurzreise nach München
+Studienreisen Studius bietet Ihnen einen besonderen Ausflug an: Fahren Sie mit unserem modernen Reisebus am frühen Morgen von Köln nach München zum Deutschen Museum und nehmen Sie an einer exklusiven Führung teil, die sich auf die Geschichte der Technik konzentriert. Die Rückreise erfolgt am frühen Abend, so dass Sie in der Nacht wieder in Köln ankommen. Im Reisepreis sind der Eintritt sowie die Führung bereits enthalten.
+Ohne Übernachtung, daher besonders günstig! Begrenzte Plätze, buchen Sie schnell telefonisch unter 0221/809043 oder über unsere Homepage.</label>
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+  <label><input type="radio" name="q1" value="9">  Sie interessieren sich für Bücher über Architektur und Gartenarchitektur deutscher Klosteranlagen</label>
+  <label><input type="radio" name="q1" value="10"> Sie suchen gute Kriminalromane, deren Handlung im Rhein-Main-Gebiet und besonders in Frankfurt spielt.</label>
+</div>
+<!-- Question 4 -->
+<div class="question" data-correct="1">
+<h3>Text 4:Entspannung am Wasser
+Von März bis September (bei schönem Wetter auch länger) können Sie bei unserem Bootsverleih
+"Wasserfall" das Gefährt Ihrer Wahl ausleihen, um einen unvergesslichen Tag am und auf dem Baldeneysee zu verbringen. Mit einem Ruderboot oder Tretboot können Sie ein wenig Sport treiben und gleichzeitig die Natur genießen. Wenn Ihnen das zu anstrengend ist, können Sie auch ein Motorboot ausleihen. Voraussetzung ist der entsprechende Führerschein. Ausleihfristen: zwischen zwei und zwölf Stunden. Wir bieten auch Rabatte für Gruppen oder regelmäßige Besucher an. Fragen Sie uns einfach!
+Telefon 0201/185790</p>
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- Question 5 -->
+<div class="question" data-correct="0">
+<h3>Text 5:Als echter Hamburger...
+kennt man natürlich den Hafen der Hansestadt und seine Wirtschaftskraft. Für alle Interessierten, die darüber erst noch etwas erfahren wollen, bietet das Bildungszentrum Buxtehude am nächsten Freitag einen zweistündigen Vortrag an, in dem man Wissenswertes über die wirtschaftliche Bedeutung des Hamburger Hafens erfährt. Von der Gründung des Freihafens bis zu den heutigen modernen Anlagen wird die spannende Entwicklung des größten deutschen Hafens unter ökonomischen Aspekten dargelegt.
+Weitere Informationen und Anmeldung im Internet unter www.buxtehude.eu.</p>
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- Question 7 -->
+<div class="question" data-correct="3">
+<h3>Text 6 Schiffe versenken, Marmorkuchen und selbstgebastelte Papierhüte
+Das bietet Ihnen unser Service "Kinderfeiern leicht gemacht". Mit uns wird jeder Kindergeburtstag zum Erfolg, auch wenn Sie selbst nur wenig Zeit für die Vorbereitung haben. Wir übernehmen auf Wunsch die Dekoration, liefen Speisen und Getränke (beispielsweise Kuchen/Kekse, Salate, Frikadellen und vieles mehr), planen lustige Spiele und bringen auch alles mit, was für die Spiele gebraucht wird.
+Weitere Informationen unter 01805/7131192.</p>
+
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- Question 8 -->
+<!-- Text 7 -->
+<div class="question" data-correct="0">
+<h3>Text 7:Hamburger & Co.
+Sie mögen Fast Food? Sie glauben aber, dass Fast Food nicht gesund sein kann? Wir zeigen Ihnen das Gegenteil. Lernen Sie viele Gerichte aus den USA in unserem Kochkurs "Hamburger & Co." neu kennen.
+An drei Wochenenden zeigen wir Ihnen, dass man Hamburger auch so zubereitet kann, dass sie gar nicht so viele Kalorien haben. Und schmecken werden sie natürlich auch.
+Anmeldung bis nächsten Samstag telefonisch unter 0800/1398700.</p>
+
+   <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- Question 9 -->
+<div class="question" data-correct="9">
+<h3>Text 8:Nur auf Reisen lernt der Mensch
+Seit fast fünf Jahrzehnten bietet die überregionale Bildungsakademie "Lernform e.V. allen interessierten Bürgerinnen und Bürgern Ausflüge zu wichtigen Orten der deutschen Geschichte an. Anlässlich unseres Jubiläums veranstalten wir in den kommenden Monaten nun auch mehrtägige Fahrten in große deutsche Städte, um uns dort mit der Geschichte und Entwicklung der Stadt zu beschäftigen. Die Reisen führen beispielsweise nach Berlin, Köln oder München.
+Informieren Sie sich jetzt oder buchen Sie sofort unter www.ba-lernform.eu.</p>
+
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+<!-- Question 9 -->
+<div class="question" data-correct="0">
+<h3>Text 9:Die bewegte Geschichte eines Stadtteils
+Unser Stadtteil kann auf eine bewegte Geschichte zurückblicken. Die Mitarbeiter des Stadtteil-Archivs wollen deshalb ein Buch veröffentlichen, in dem die Geschichte lebendig und für Alt- und Neu-Bürger anschaulich wird. Noch bis Jahresende bittet das Archiv alle Bürger, persönliche Erinnerungen einzureichen, sei es in Form kurzer Geschichten oder in Form von Fotos. Auch historische Zeitungsartikel sind willkommen, da nicht alle Zeitungen im Archiv vorhanden sind.
+Melden Sie sich einfach persönlich im Archiv am Dreiringplatz.</p>
+
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- Question 9 -->
+<div class="question" data-correct="5">
+<h3>Text 10:Deutschland aus einer anderen Perspektive
+Lernen Sie die schönsten deutschen Landschaften vom Fluss aus mit einer unserer Flusskreuzfahrten kennen. Auf geräumigen modernen Schiffen fahren Sie über Rhein, Mosel oder Donau, sehen die wunderschöne Natur längs der Flüsse und besichtigen auch die kleinen Ortschaften bei Ausflügen an Land. Wir haben Angebote für Reisende aller Altersklassen, für Individual- oder Gruppenreisende.
+Fordern Sie unser Informationsmaterial an unter der Rufnummer 0800/4455992.</p>
+
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+
+<!-- Question 10 -->
+<div class="question" data-correct="6">
+<h3>Text 11:Unser Stadtteil ist lebendig
+Deshalb planen wir, im kommenden Jahr auf allen Plätzen des Stadtteils ein Fest durchzuführen. Noch stehen wir am Anfang unserer Planung, sammeln Ideen und suchen vor allem weitere Helfer. Wer möchte das Fest und unseren Stadtteil mitgestalten, Ideen entwickeln oder die konkrete Planung übernehmen? Noch ist alles möglich! Wir, die Einwohner unseres Stadtteils, wollen unsere Plätze noch schöner, bunter und lebendiger machen. Wir freuen uns über jeden Helfer, für das Fest und für die Umsetzung unserer Pläne.
+Wer mitmachen möchte, kann sich per E-Mail melden bei a.yildrim@online.eu.</p>
+
+ <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- Question 12 -->
+<div class="question" data-correct="10">
+<h3>Text 12: Technik - spannend und verständlich
+Sie kennen die typische Kinderfrage: "Wie geht das?" Oder Sie haben selbst als Kind einmal eine Uhr geöffnet, weil Sie wissen wollten, was darin war. Kinder sind neugierig, Kinder interessieren sich für Technik - und zwar nicht nur, wenn sie damit spielen können. Kinder wollen auch wissen, wie die Sachen funktionieren, aber leider können nicht alle Erwachsenen das gut erklären. Deshalb wurde jetzt in Oberhausen das erste Technik-Museum für Kinder eröffnet. Besucher zwischen 6 und 12 Jahren erfahren dort (natürlich in Begleitung eines Erwachsenen) spielerisch oder bei kindgerechten Führungen alles, was sie über Technik wissen wollen.
+Informationen: www.technik-museum-oberhausen.de.</p>
+
+  <label><input type="radio" name="q1" value="0"> Keine Antwort</label>
+  <label><input type="radio" name="q1" value="1">  Sie möchten einen Ganztagesausflug machen und sich dabei bewegen.</label>
+  <label><input type="radio" name="q1" value="2">  Sie möchten eine Fahrt durch den Hamburger Hafen buchen</label>
+  <label><input type="radio" name="q1" value="3">  Eine Bekannte organisiert einen großen Kindergeburtstag und braucht Hilfe.++oder++Ihr Sohn mochte einen Freier und braucht eine Hilfe</label>
+  <label><input type="radio" name="q1" value="4">  Sie interessieren sich für Technikgeschichte.</label>
+  <label><input type="radio" name="q1" value="5"> Ein Freund möchte gerne eine Schiffsreise machen.</label>
+  <label><input type="radio" name="q1" value="6"> Sie möchten helfen, Ihren Stadtteil zu gestalten.</label>
+  <label><input type="radio" name="q1" value="7"> Sie wollen mit einer Bekannten essen gehen. Sie mag amerikanische Küche.</label>
+  <label><input type="radio" name="q1" value="8"> Sie sind neu in der Stadt und möchten Ihren Stadtteil kennenlernen.</label>
+  <label><input type="radio" name="q1" value="9">  Ein Freund möchte mehr über die Geschichte deutscher Städte erfahren.</label>
+  <label><input type="radio" name="q1" value="10"> Sie möchten etwas mit Ihrer 6-jährigen Nichte unternehmen, die gerne ins Museum geht.</label>
+</div>
+
+<!-- باقي الصفحة كاملة -->
+
+<button id="checkAnswers">Ergebnisse anzeigen</button>
+
+<script>
+document.getElementById("checkAnswers").addEventListener("click", function() {
+  const questions = document.querySelectorAll(".question");
+
+  questions.forEach(q => {
+    const correctValue = q.dataset.correct;
+    const inputs = q.querySelectorAll("input[type='radio']");
+
+    inputs.forEach(input => {
+      const label = input.parentElement;
+      label.style.backgroundColor = ""; // نحيد أي لون قديم
+
+      // ✅ إذا الجواب هو الصحيح، نوليه أخضر (سواء اختار المستخدم أو لا)
+      if (input.value === correctValue) {
+        label.style.backgroundColor = "lightgreen";
+      }
+
+      // ❌ إذا المستخدم اختار جواب خاطئ، نوليه أحمر
+      if (input.checked && input.value !== correctValue) {
+        label.style.backgroundColor = "lightcoral";
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
